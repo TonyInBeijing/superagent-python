@@ -66,6 +66,37 @@ cd backend
 cd backend && .venv/bin/python -m pytest -q
 ```
 
+Runtime 单测（Mock + local，不依赖 MySQL / 真实 CLI）：
+
+```bash
+cd backend && .venv/bin/python -m pytest tests/runtime -q --ignore=tests/runtime/test_docker_mock.py
+```
+
+### Runtime（06 插件化运行时）
+
+控制面可提交运行、读事件、取消、等待结果。默认适配器为 Mock CLI，默认环境为 `local`（**不提供隔离**）。Claude Code 真实适配尚未接入。
+
+```bash
+# 确保工作区根目录存在（默认仓库下 runtime_workspaces）
+mkdir -p runtime_workspaces
+
+# 最小演示（Mock + local）
+cd backend
+.venv/bin/python -m app.runtime.demo --goal "分析会员提醒规则"
+
+# 自检
+.venv/bin/python -c "import asyncio; from app.runtime.selfcheck import run_self_check, report_as_dict; print(report_as_dict(asyncio.run(run_self_check())))"
+```
+
+Docker 环境插件代码已实现。集成测试需本机 Docker Engine，并构建 Mock 镜像：
+
+```bash
+docker build -f docker/mock-cli/Dockerfile -t superagent-mock-cli:local .
+cd backend && .venv/bin/python -m pytest tests/runtime/test_docker_mock.py -vv
+```
+
+镜像拉取/构建失败时，Docker 集成项会 skip，报告为「未验证 Docker」，不能当作通过。
+
 ### 前端
 
 ```bash

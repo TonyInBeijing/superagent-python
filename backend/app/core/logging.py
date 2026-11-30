@@ -3,7 +3,15 @@ import logging
 import sys
 from datetime import datetime, timezone
 
-FIELDS = ("method", "path", "status_code", "duration_ms", "request_id", "error_type")
+FIELDS = (
+    "method",
+    "path",
+    "status_code",
+    "duration_ms",
+    "request_id",
+    "runtime_run_id",
+    "error_type",
+)
 
 
 class JsonFormatter(logging.Formatter):
